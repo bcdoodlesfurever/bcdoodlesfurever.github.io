@@ -2,12 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>BC Doodles Kennel Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=https://doodles-kennel.apps.grok.bot">
-<script>window.location.replace("https://doodles-kennel.apps.grok.bot");</script>
+<meta name="theme-color" content="#f4efe6">
+<title>BC Doodles Kennel Tracker</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238a4b2a'/%3E%3Cellipse cx='32' cy='40' rx='12' ry='9' fill='%23f4efe6'/%3E%3Ccircle cx='18' cy='27' r='5' fill='%23f4efe6'/%3E%3Ccircle cx='27' cy='18' r='5' fill='%23f4efe6'/%3E%3Ccircle cx='37' cy='18' r='5' fill='%23f4efe6'/%3E%3Ccircle cx='46' cy='27' r='5' fill='%23f4efe6'/%3E%3C/svg%3E">
 </head>
 <body>
-<p>Taking you to the BC Doodles Kennel Tracker... <a href="https://doodles-kennel.apps.grok.bot">Open it here</a>.</p>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#/home">
+      <span class="brand-name">BC Doodles Kennel Tracker</span>
+      <span class="brand-sub">Langley, BC</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/home" data-nav="home">Home</a>
+      <a href="#/dogs" data-nav="dogs">Dogs</a>
+      <a href="#/breedings" data-nav="breedings">Heats and breedings</a>
+      <a href="#/litters" data-nav="litters">Litters</a>
+      <a href="#/vet" data-nav="vet">Vet records</a>
+      <a href="#/guardians" data-nav="guardians">Guardians</a>
+      <a href="#/backup" data-nav="backup">Backup</a>
+    </nav>
+  </div>
+</header>
+<div class="privacy-bar"><div class="wrap">Your records are stored only in this browser, on this device. They are not uploaded anywhere. Use <a href="#/backup">Backup</a> to keep a copy.</div></div>
+<main id="app" class="wrap" tabindex="-1"></main>
+<footer class="foot"><div class="wrap">BC Doodles Kennel Tracker. Records stay in this browser only. This app does not give veterinary advice; confirm care, testing and treatment with your veterinarian.</div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>
