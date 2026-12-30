@@ -2,7 +2,10 @@
 "use strict";
 
 /* BC Doodles Kennel Tracker, static edition.
-   All records are kept in this browser's localStorage. Nothing is sent to a server. */
+   Records are kept in this browser's localStorage. Optional shared sync
+   (sync.js, off until sync-config.js is filled in — see SETUP-SYNC.md)
+   mirrors them to Firestore so Kevin and Krista can share one set of
+   records. Signed out or unconfigured, nothing leaves this device. */
 
 var STORAGE_KEY = "bcDoodlesKennelTracker.v1";
 var FORMAT = "bc-doodles-kennel-tracker-backup";
@@ -77,6 +80,9 @@ function save() {
     if (!data.settings.firstUsedAt) data.settings.firstUsedAt = new Date().toISOString();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     storageOk = true;
+    if (window.KennelSync && window.KennelSync.onLocalSave) {
+      try { window.KennelSync.onLocalSave(data); } catch (e) { /* sync never blocks saving */ }
+    }
     return true;
   } catch (e) {
     storageOk = false;
@@ -1379,7 +1385,11 @@ function mergeBackup(obj) {
 
 function renderBackup() {
   var counts = COLLECTIONS.map(function (c) { return data[c].length + " " + c; }).join(", ");
-  var h = '<h1>Backup and restore</h1><p class="lead">Your records are stored only in this browser, on this device. They are not uploaded to GitHub or anywhere else, and they do not sync to your phone or to Krista. Clearing browser data removes them, so download a backup regularly and keep the file somewhere safe.</p>';
+  var syncOn = !!(window.KennelSync && window.KennelSync.isEnabled());
+  var h = '<h1>Backup and restore</h1><p class="lead">' + (syncOn
+    ? 'Records are kept in this browser and, when signed in below, synced to your private shared copy so Kevin and Krista see the same records. Download a backup regularly anyway and keep the file somewhere safe.'
+    : 'Your records are stored only in this browser, on this device. They are not uploaded to GitHub or anywhere else, and they do not sync to your phone or to Krista. Clearing browser data removes them, so download a backup regularly and keep the file somewhere safe.') + '</p>';
+  if (window.KennelSync) h += window.KennelSync.renderCard();
   h += '<div class="card"><h3>Records in this browser</h3><p class="muted">' + esc(counts) + '</p><p>Last backup: <strong id="last-backup">' + esc(fmtDateTime(data.settings.lastBackupAt)) + "</strong></p>" +
     '<div class="btn-row"><button class="btn" type="button" id="download-backup">Download backup</button></div></div>';
   h += '<div class="card"><h3>Restore from backup</h3>' +
@@ -1391,6 +1401,7 @@ function renderBackup() {
     '<button class="btn danger" type="button" id="replace-restore" disabled>Replace everything with backup</button></div></div>';
   h += '<div class="danger-zone"><h3>Clear all records</h3><p class="muted small">Removes every record from this browser. Download a backup first if you might need them.</p><button class="btn danger" type="button" id="clear-all">Clear all records</button></div>';
   app.innerHTML = h;
+  if (window.KennelSync) window.KennelSync.paintCard();
   document.getElementById("download-backup").addEventListener("click", function () { downloadBackup(); renderBackup(); });
 
   var pendingBackup = null;
@@ -1436,7 +1447,9 @@ function renderBackup() {
     if (location.hash === "#/home") render();
   });
   document.getElementById("clear-all").addEventListener("click", function () {
-    if (!confirm("Clear all records from this browser? This cannot be undone unless you have a backup.")) return;
+    var syncWarn = (window.KennelSync && window.KennelSync.isSignedIn())
+      ? " You are signed in to shared sync, so this also clears the shared copy on the other device." : "";
+    if (!confirm("Clear all records from this browser?" + syncWarn + " This cannot be undone unless you have a backup.")) return;
     var last = data.settings.lastBackupAt;
     data = emptyData(); data.settings.lastBackupAt = last;
     save(); toast("All records cleared."); go("#/home");
@@ -1512,6 +1525,17 @@ function render() {
 
 window.addEventListener("hashchange", render);
 render();
+
+/* Optional shared sync; a no-op until sync-config.js is filled in. */
+if (window.KennelSync) {
+  window.KennelSync.init({
+    collections: COLLECTIONS,
+    getData: function () { return data; },
+    saveLocal: function () { save(); },
+    render: render,
+    toast: toast
+  });
+}
 
 // Exposed for testing only; holds no data of its own.
 window.KennelTracker = { dueFromBreeding: dueFromBreeding, addDays: addDays, parseInquiry: parseInquiry, upcomingItems: upcomingItems, attentionItems: attentionItems, validateBackup: validateBackup, mergeBackupData: mergeBackupData, leadsCsv: leadsCsv, litterPuppyCount: litterPuppyCount, puppyStatusCounts: puppyStatusCounts, FORMAT: FORMAT, VERSION: VERSION };

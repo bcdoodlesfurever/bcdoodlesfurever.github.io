@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// BC Doodles Kennel Tracker — shared sync rules.
+//
+// The tracker holds buyer names, emails, phone numbers and deposit amounts,
+// so NOTHING is public: the only accounts that can read or write anything
+// are the two allowlisted owner emails below, signed in with email/password.
+// Everyone else — signed out, or signed in with any other account — is denied
+// by default (there is deliberately no catch-all allow rule).
+//
+// Before publishing, confirm these are the exact emails Kevin and Krista
+// sign in with. To add or remove a person later, edit this list and publish
+// again (Firebase console → Firestore Database → Rules → Publish).
+//
+// Note on email_verified: accounts Kevin creates in the Firebase console
+// start unverified, so these rules rely on the allowlist plus turning OFF
+// public sign-up (Authentication → Settings → User actions → uncheck
+// "Enable create (sign-up)"). With sign-up off, nobody else can register
+// one of these addresses. If both accounts later verify their email, you
+// can tighten isOwner() to also require
+// request.auth.token.email_verified == true.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email.lower() in [
+          'kevinkelly18@gmail.com',
+          'krista0509@hotmail.com'
+        ];
+    }
+
+    // One document per tracker record (dogs, litters, leads, ...).
+    // Shape: { collection, recordId, record, updatedAt, updatedBy, deviceId }
+    match /trackerRecords/{docId} {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(
+             ['collection', 'recordId', 'record', 'updatedAt', 'updatedBy', 'deviceId'])
+        && request.resource.data.collection in
+             ['dogs', 'heats', 'breedings', 'litters', 'vet', 'guardians', 'leads']
+        && request.resource.data.recordId is string
+        && request.resource.data.record is map
+        && request.resource.data.updatedAt is number
+        && request.resource.data.updatedBy == request.auth.token.email.lower();
+    }
+
+    // Tracker settings (first-used / last-backup dates). One document.
+    match /trackerMeta/{docId} {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && docId == 'settings'
+        && request.resource.data.keys().hasOnly(
+             ['settings', 'updatedAt', 'updatedBy', 'deviceId'])
+        && request.resource.data.settings is map
+        && request.resource.data.updatedAt is number
+        && request.resource.data.updatedBy == request.auth.token.email.lower();
+    }
+
+    // Everything else: no match, no access. Do not add a catch-all allow.
+  }
+}

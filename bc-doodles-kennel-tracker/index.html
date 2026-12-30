@@ -28,10 +28,12 @@
     </nav>
   </div>
 </header>
-<div class="privacy-bar"><div class="wrap">Your records are stored only in this browser, on this device. They are not uploaded anywhere. Use <a href="#/backup">Backup</a> to keep a copy.</div></div>
+<div class="privacy-bar"><div class="wrap"><span id="sync-status">Local only — records stay in this browser on this device.</span> Use <a href="#/backup">Backup</a> to keep a copy or sign in to shared sync.</div></div>
 <main id="app" class="wrap" tabindex="-1"></main>
-<footer class="foot"><div class="wrap">BC Doodles Kennel Tracker. Records stay in this browser only. This app does not give veterinary advice; confirm care, testing and treatment with your veterinarian.</div></footer>
+<footer class="foot"><div class="wrap">BC Doodles Kennel Tracker. This app does not give veterinary advice; confirm care, testing and treatment with your veterinarian.</div></footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="sync-config.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
