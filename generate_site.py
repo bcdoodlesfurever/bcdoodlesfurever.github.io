@@ -11,6 +11,31 @@ FACEBOOK = "https://www.facebook.com/profile.php?id=100054431112400"
 ORIGINAL = "https://www.bcdoodlesfurever.com/"
 SITE = "https://bcdoodlesfurever.github.io/"
 
+# Google reviews: business identity verified Dec 29, 2026 (BC Doodles
+# Fur-Ever, Langley BC, dog breeder, phone matches PHONE above, open
+# 24 hours), but no direct "write a review" link could be verified from
+# public sources, so this is a Google Maps search for the exact business
+# name and phone rather than a guessed place ID. When Kevin/Krista get
+# the review link from their Google Business Profile dashboard
+# (Ask for reviews -> copy link, a g.page/.../review URL), replace this
+# constant with it and regenerate.
+GOOGLE_REVIEW_LINK = (
+    "https://www.google.com/maps/search/?api=1&query="
+    "BC+Doodles+Fur-Ever+Langley+BC+604-928-5845"
+)
+
+# Availability status per breed. Leave a breed as None until Kevin/Krista
+# confirm its status; None renders nothing at all (no placeholder text).
+# To publish, set e.g.:
+#   AVAILABILITY = {"Cavapoo": "Waitlist open", "Bernedoodle": None}
+#   AVAILABILITY_UPDATED = "Dec 2026"
+# and regenerate. Only ever set confirmed statuses/dates here.
+AVAILABILITY = {
+    "Cavapoo": "Next litter expected early January 2027 — join the waitlist",
+    "Bernedoodle": "Next litter expected March 2027 — join the waitlist",
+}
+AVAILABILITY_UPDATED = "Dec 29, 2026"
+
 NAV = [
     ("index.html", "Home"),
     ("about.html", "Meet Us"),
@@ -29,6 +54,29 @@ def nav_html(current):
         current_attr = ' aria-current="page"' if href == current else ""
         links.append(f'<a href="{href}"{current_attr}>{label}</a>')
     return "\n        ".join(links)
+
+
+def availability_html(breed=None):
+    """Dated availability notice, or "" when nothing is confirmed.
+
+    With breed=None (puppies page) lists every breed with a set status;
+    with a breed name shows only that breed. Renders nothing while the
+    relevant AVAILABILITY values are None.
+    """
+    breeds = [breed] if breed else list(AVAILABILITY)
+    lines = [
+        f"{name}s: {AVAILABILITY[name]}"
+        for name in breeds
+        if AVAILABILITY.get(name)
+    ]
+    if not lines:
+        return ""
+    updated = f" &middot; updated {AVAILABILITY_UPDATED}" if AVAILABILITY_UPDATED else ""
+    items = "".join(f"<li>{line}{updated}</li>" for line in lines)
+    return (
+        '<div class="notice" style="margin-top:16px">'
+        f"<strong>Availability</strong><ul>{items}</ul></div>"
+    )
 
 
 def inquiry_form(form_id, default_type="Puppy waitlist"):
@@ -167,6 +215,7 @@ def layout(page, title, description, body, extra_head=""):
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
           <li>Langley, BC</li>
           <li><a href="{FACEBOOK}" rel="noopener noreferrer">Facebook</a></li>
+          <li><a href="{GOOGLE_REVIEW_LINK}" rel="noopener noreferrer">Review us on Google</a></li>
         </ul>
       </div>
       <div>
@@ -385,7 +434,7 @@ PAGES["about.html"] = (
 PAGES["puppies.html"] = (
     "Current and Upcoming Litters | BC Doodles Fur-Ever",
     "BC Doodles Fur-Ever puppies in Langley, BC are $2,500 CAD with a $500 deposit. Ask about current Cavapoo and Bernedoodle availability and join the waitlist.",
-    """
+    f"""
     <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">Puppies</p>
@@ -398,7 +447,7 @@ PAGES["puppies.html"] = (
         <div class="notice">
           <strong>Waitlist first</strong>
           A $500 deposit holds your place on the waitlist. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy. Call, text, or send the form and we will share what is current.
-        </div>
+        </div>{availability_html()}
         <div class="grid-3" style="margin-top:24px">
           <article class="card">
             <h3>Cavapoos</h3>
@@ -446,7 +495,7 @@ PAGES["puppies.html"] = (
 PAGES["cavapoos.html"] = (
     "Cavapoo Puppies in Langley, BC | BC Doodles Fur-Ever",
     "Learn about Cavapoo puppies from BC Doodles Fur-Ever in Langley, BC. Ask about parent dogs, visits, and the waitlist for current availability.",
-    """
+    f"""
     <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">Cavapoos</p>
@@ -464,7 +513,7 @@ PAGES["cavapoos.html"] = (
           <div class="notice">
             <strong>Availability and price</strong>
             Cavapoo puppies are $2,500 CAD, with a $500 deposit to hold your place and the $2,000 balance due at pickup. Contact us or join the waitlist for current availability and upcoming go-home dates.
-          </div>
+          </div>{availability_html("Cavapoo")}
           <div class="cta-row">
             <a class="btn btn-primary" href="adoption.html#waitlist">Ask about Cavapoos</a>
             <a class="btn btn-secondary" href="parents.html">See parent dogs</a>
@@ -478,7 +527,7 @@ PAGES["cavapoos.html"] = (
 PAGES["bernedoodles.html"] = (
     "Bernedoodle Puppies in Langley, BC | BC Doodles Fur-Ever",
     "Learn about Bernedoodle puppies from BC Doodles Fur-Ever in Langley, BC. Ask about parent dogs, visits, and the waitlist for current availability.",
-    """
+    f"""
     <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">Bernedoodles</p>
@@ -496,7 +545,7 @@ PAGES["bernedoodles.html"] = (
           <div class="notice">
             <strong>Availability and price</strong>
             Bernedoodle puppies are $2,500 CAD, with a $500 deposit to hold your place and the $2,000 balance due at pickup. Contact us or join the waitlist for current availability and upcoming go-home dates.
-          </div>
+          </div>{availability_html("Bernedoodle")}
           <div class="cta-row">
             <a class="btn btn-primary" href="adoption.html#waitlist">Ask about Bernedoodles</a>
             <a class="btn btn-secondary" href="parents.html">See parent dogs</a>
@@ -615,7 +664,7 @@ PAGES["adoption.html"] = (
 PAGES["testimonials.html"] = (
     "Client Love | BC Doodles Fur-Ever",
     "Read four family testimonials for BC Doodles Fur-Ever, a Cavapoo and Bernedoodle breeder in Langley, BC.",
-    """
+    f"""
     <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">Client love</p>
@@ -644,6 +693,13 @@ PAGES["testimonials.html"] = (
       </div>
       <div class="wrap">
         <p class="lede">Lori's note describes a family arranging its own transport. It is not an offer of a delivery service.</p>
+        <div class="notice" style="margin-top:24px">
+          <strong>Brought a puppy home from us?</strong>
+          A Google review helps other families find us and know what to expect. If you have a minute, we would love to hear how your puppy is doing — a photo of them now is always welcome too.
+          <div class="cta-row">
+            <a class="btn btn-primary" href="{GOOGLE_REVIEW_LINK}" rel="noopener noreferrer">Review us on Google</a>
+          </div>
+        </div>
       </div>
     </section>
     """,
@@ -700,9 +756,11 @@ PAGES["contact.html"] = (
             <p>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
             <p>Location: Langley, BC, serving the Fraser Valley and Lower Mainland. Visits are arranged by appointment. We do not publish a home street address.</p>
             <p>Facebook: <a href="{FACEBOOK}" rel="noopener noreferrer">BC Doodles Fur-Ever on Facebook</a></p>
+            <p>Already brought a puppy home? A Google review helps other families find us.</p>
             <div class="cta-row">
               <a class="btn btn-primary" href="tel:+16049285845">Call now</a>
               <a class="btn btn-sage" href="sms:+16049285845">Send a text</a>
+              <a class="btn btn-secondary" href="{GOOGLE_REVIEW_LINK}" rel="noopener noreferrer">Review us on Google</a>
             </div>
           </div>
         </div>
