@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the static BC Doodles Fur-Ever mirror pages."""
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -8,6 +9,7 @@ EMAIL = "krista0509@hotmail.com"
 PHONE = "604-928-5845"
 FACEBOOK = "https://www.facebook.com/profile.php?id=100054431112400"
 ORIGINAL = "https://www.bcdoodlesfurever.com/"
+SITE = "https://bcdoodlesfurever.github.io/"
 
 NAV = [
     ("index.html", "Home"),
@@ -49,6 +51,15 @@ def inquiry_form(form_id, default_type="Puppy waitlist"):
             <input id="{form_id}-phone" name="phone" type="tel" autocomplete="tel">
           </div>
           <div class="field">
+            <label for="{form_id}-preferred-contact">Preferred contact</label>
+            <select id="{form_id}-preferred-contact" name="preferred_contact">
+              <option value="">No preference</option>
+              <option>Text</option>
+              <option>Email</option>
+              <option>Phone call</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="{form_id}-type">Inquiry type</label>
             <select id="{form_id}-type" name="inquiry_type">
               <option{" selected" if default_type == "Puppy waitlist" else ""}>Puppy waitlist</option>
@@ -80,7 +91,8 @@ def inquiry_form(form_id, default_type="Puppy waitlist"):
             <textarea id="{form_id}-notes" name="notes" placeholder="Tell us about your family, home, and any questions."></textarea>
           </div>
           <button class="btn btn-primary" type="submit">Send inquiry</button>
-          <p class="form-help">If the form cannot send, we will open your email app with the message ready. You can also call or text {PHONE}.</p>
+          <p class="form-help">Krista reads every inquiry and replies by email, text, or phone. If the form cannot send, email, call, and text buttons will appear below with your details still filled in. You can also call or text {PHONE}.</p>
+          <p class="form-help">Your details are sent to Krista by email through FormSubmit, a form delivery service. We use them only to reply about puppies, visits, the waitlist, or guardian homes, and we do not sell them. See our <a href="privacy.html">privacy policy</a>.</p>
           <p class="form-status" role="status" aria-live="polite"></p>
           <div class="form-fallback contact-chip" hidden>
             <a class="btn btn-secondary" data-mailto href="mailto:{EMAIL}">Email this inquiry</a>
@@ -92,16 +104,17 @@ def inquiry_form(form_id, default_type="Puppy waitlist"):
 
 
 def layout(page, title, description, body, extra_head=""):
-    canonical = page if page != "index.html" else ""
+    canonical = SITE if page == "index.html" else SITE + page
+    base = f'  <base href="{SITE}">\n' if page == "404.html" else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+{base}  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{description}">
   <meta name="theme-color" content="#6b4a32">
-  <link rel="canonical" href="{canonical or "./"}">
+  <link rel="canonical" href="{canonical}">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -109,12 +122,13 @@ def layout(page, title, description, body, extra_head=""):
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="og.jpg">
+  <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{SITE}og.jpg">
   <meta property="og:image:alt" content="A young puppy from BC Doodles Fur-Ever in Langley, BC">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{title}">
   <meta name="twitter:description" content="{description}">
-  <meta name="twitter:image" content="og.jpg">
+  <meta name="twitter:image" content="{SITE}og.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -169,7 +183,7 @@ def layout(page, title, description, body, extra_head=""):
       </div>
     </div>
     <div class="wrap copyright">
-      <p>© 2026 BC Doodles Fur-Ever. Family-raised puppies in Langley, BC.</p>
+      <p>© <span data-year>2026</span> BC Doodles Fur-Ever. Family-raised puppies in Langley, BC.</p>
     </div>
   </footer>
   <div class="mobile-cta" aria-label="Quick contact">
@@ -192,7 +206,7 @@ LOCAL_BUSINESS = f"""
     "description": "Family-run Cavapoo and Bernedoodle breeder in Langley, BC, serving the Fraser Valley and Lower Mainland.",
     "telephone": "+1-604-928-5845",
     "email": "{EMAIL}",
-    "image": "og.jpg",
+    "image": "{SITE}og.jpg",
     "address": {{
       "@type": "PostalAddress",
       "addressLocality": "Langley",
@@ -243,7 +257,7 @@ PAGES["index.html"] = (
       <div class="wrap">
         <div class="notice">
           <strong>Current and upcoming litters</strong>
-          Contact us or join the waitlist for current availability, pricing, and upcoming go-home dates. A deposit reserves your spot on our waitlist (ask us for current deposit terms).
+          Contact us or join the waitlist for current availability and upcoming go-home dates. Puppies are $2,500 CAD, with a $500 deposit to hold your place and the $2,000 balance due at pickup. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy.
         </div>
       </div>
     </section>
@@ -283,13 +297,13 @@ PAGES["index.html"] = (
         </div>
         <div class="grid-2">
           <article class="card">
-            <img src="images/puppy-cream.jpg" alt="Cream and white puppy sleeping on a textured blanket" width="1400" height="933">
+            <img loading="lazy" decoding="async" src="images/puppy-cream.jpg" alt="Cream and white puppy sleeping on a textured blanket" width="1400" height="933">
             <h3>Cavapoos</h3>
             <p>Cavapoos are a Cavalier King Charles Spaniel and Poodle mix. Families often ask about size, coat, and temperament. We are happy to talk through what to expect.</p>
             <p><a href="cavapoos.html">Read about our Cavapoos</a></p>
           </article>
           <article class="card">
-            <img src="images/litter-curled.jpg" alt="Black, white, and tan puppy curled up on a white blanket" width="1200" height="799">
+            <img loading="lazy" decoding="async" src="images/litter-curled.jpg" alt="Black, white, and tan puppy curled up on a white blanket" width="1200" height="799">
             <h3>Bernedoodles</h3>
             <p>Bernedoodles are a Bernese Mountain Dog and Poodle mix. Coats and adult size can vary. Ask us about the parents and the current plan for upcoming litters.</p>
             <p><a href="bernedoodles.html">Read about our Bernedoodles</a></p>
@@ -370,20 +384,20 @@ PAGES["about.html"] = (
 
 PAGES["puppies.html"] = (
     "Current and Upcoming Litters | BC Doodles Fur-Ever",
-    "Ask BC Doodles Fur-Ever in Langley, BC about current Cavapoo and Bernedoodle availability, pricing, and upcoming go-home dates. Join the waitlist to inquire.",
+    "BC Doodles Fur-Ever puppies in Langley, BC are $2,500 CAD with a $500 deposit. Ask about current Cavapoo and Bernedoodle availability and join the waitlist.",
     """
     <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">Puppies</p>
         <h1>Current and upcoming litters</h1>
-        <p>Contact us or join the waitlist for current availability, pricing, and upcoming go-home dates. We do not list puppies, prices, or pickup dates on this page until Kevin and Krista confirm them.</p>
+        <p>Our puppies are $2,500 CAD. A $500 deposit holds your place, and the remaining $2,000 is due at pickup. Contact us or join the waitlist for current availability and upcoming go-home dates — we do not list individual puppies or pickup dates on this page until Kevin and Krista confirm them.</p>
       </div>
     </section>
     <section class="section">
       <div class="wrap">
         <div class="notice">
           <strong>Waitlist first</strong>
-          A deposit reserves your spot on our waitlist (ask us for current deposit terms). Call, text, or send the form and we will share what is current.
+          A $500 deposit holds your place on the waitlist. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy. Call, text, or send the form and we will share what is current.
         </div>
         <div class="grid-3" style="margin-top:24px">
           <article class="card">
@@ -415,14 +429,14 @@ PAGES["puppies.html"] = (
           <p class="lede">These photos show puppies from earlier litters. They are not a list of puppies currently available.</p>
         </div>
         <div class="gallery">
-          <img src="images/puppy-newborn.jpg" alt="Newborn black and white puppy sleeping in a basket" width="1400" height="933">
-          <img src="images/puppy-white.jpg" alt="White and tan puppy lying on a white blanket" width="1400" height="933">
-          <img src="images/litter-sleeping-dark.jpg" alt="Black and white newborn puppy sleeping on a blanket" width="1200" height="800">
-          <img src="images/litter-sleeping-cream.jpg" alt="Cream newborn puppy sleeping with eyes closed" width="1200" height="800">
-          <img src="images/litter-young-white.jpg" alt="Young white and tan puppy resting on a blanket" width="1200" height="799">
-          <img src="images/litter-sleepy-face.jpg" alt="Close-up of a sleeping cream puppy nestled in a blanket" width="1200" height="799">
-          <img src="images/litter-previous-2.jpg" alt="Sleeping puppy with a small green toy nearby" width="1200" height="799">
-          <img src="images/puppy-portrait.jpg" alt="Close-up portrait of a young white and tan puppy" width="1400" height="933">
+          <img loading="lazy" decoding="async" src="images/puppy-newborn.jpg" alt="Newborn black and white puppy sleeping in a basket" width="1400" height="933">
+          <img loading="lazy" decoding="async" src="images/puppy-white.jpg" alt="White and tan puppy lying on a white blanket" width="1400" height="933">
+          <img loading="lazy" decoding="async" src="images/litter-sleeping-dark.jpg" alt="Black and white newborn puppy sleeping on a blanket" width="1200" height="800">
+          <img loading="lazy" decoding="async" src="images/litter-sleeping-cream.jpg" alt="Cream newborn puppy sleeping with eyes closed" width="1200" height="800">
+          <img loading="lazy" decoding="async" src="images/litter-young-white.jpg" alt="Young white and tan puppy resting on a blanket" width="1200" height="799">
+          <img loading="lazy" decoding="async" src="images/litter-sleepy-face.jpg" alt="Close-up of a sleeping cream puppy nestled in a blanket" width="1200" height="799">
+          <img loading="lazy" decoding="async" src="images/litter-previous-2.jpg" alt="Sleeping puppy with a small green toy nearby" width="1200" height="799">
+          <img loading="lazy" decoding="async" src="images/puppy-portrait.jpg" alt="Close-up portrait of a young white and tan puppy" width="1400" height="933">
         </div>
       </div>
     </section>
@@ -448,8 +462,8 @@ PAGES["cavapoos.html"] = (
           <p>People ask about adult size, grooming, energy, and how a Cavapoo might fit with children or other pets. We are glad to talk through those questions and introduce you to parent dogs when a litter is planned or underway.</p>
           <p>Roxy is one of our parent dogs and is listed on our site as an F1 Cavapoo. Batman is listed as a Toy Poodle. Ask us about the current pairing plan rather than relying on older litter notes.</p>
           <div class="notice">
-            <strong>Availability</strong>
-            Contact us or join the waitlist for current availability, pricing, and upcoming go-home dates.
+            <strong>Availability and price</strong>
+            Cavapoo puppies are $2,500 CAD, with a $500 deposit to hold your place and the $2,000 balance due at pickup. Contact us or join the waitlist for current availability and upcoming go-home dates.
           </div>
           <div class="cta-row">
             <a class="btn btn-primary" href="adoption.html#waitlist">Ask about Cavapoos</a>
@@ -480,8 +494,8 @@ PAGES["bernedoodles.html"] = (
           <p>Bernedoodles are often chosen by families who want a friendly, people-focused dog. Grooming needs depend on the coat. We can talk about what we see in our own dogs and what daily care usually involves.</p>
           <p>Daisy is listed on our site as an F1 Bernedoodle, and Romeo is listed as a Poodle. Ask us about current pairings and parent details during your inquiry.</p>
           <div class="notice">
-            <strong>Availability</strong>
-            Contact us or join the waitlist for current availability, pricing, and upcoming go-home dates.
+            <strong>Availability and price</strong>
+            Bernedoodle puppies are $2,500 CAD, with a $500 deposit to hold your place and the $2,000 balance due at pickup. Contact us or join the waitlist for current availability and upcoming go-home dates.
           </div>
           <div class="cta-row">
             <a class="btn btn-primary" href="adoption.html#waitlist">Ask about Bernedoodles</a>
@@ -509,7 +523,7 @@ PARENTS = [
 parent_cards = "\n".join(
     f"""
           <article class="parent-card">
-            <img src="images/parent-{slug}.jpg" alt="{alt}" width="1000" height="1000">
+            <img loading="lazy" decoding="async" src="images/parent-{slug}.jpg" alt="{alt}" width="1000" height="1000">
             <div class="parent-body">
               <h3>{name}</h3>
               <p class="meta">{meta}</p>
@@ -551,7 +565,7 @@ PAGES["adoption.html"] = (
       <div class="wrap">
         <p class="eyebrow">Adoption process</p>
         <h1>How to inquire, visit, and join the waitlist</h1>
-        <p>We want families to learn about us, meet the puppies, and decide with care. Current availability, pricing, and go-home dates are shared directly when you contact us.</p>
+        <p>We want families to learn about us, meet the puppies, and decide with care. Puppies are $2,500 CAD: a $500 deposit to hold your place, with the remaining $2,000 due at pickup. Current availability and go-home dates are shared directly when you contact us.</p>
       </div>
     </section>
     <section class="section">
@@ -575,8 +589,8 @@ PAGES["adoption.html"] = (
             <li>Send a note about your family, preferred breed, and timing.</li>
             <li>We follow up with current availability and answer your questions.</li>
             <li>Visits are welcome after puppies are two weeks old, so you can meet them and see if there is a bond.</li>
-            <li>If you are ready to reserve a spot, a deposit holds your place on the waitlist. Ask us for current deposit terms.</li>
-            <li>Pickup is typically arranged around 7 to 8 weeks. Ask us for current timing and remaining payment details.</li>
+            <li>If you are ready to reserve a spot, a $500 deposit holds your place on the waitlist. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy.</li>
+            <li>Pickup is typically arranged around 7 to 8 weeks, when the remaining $2,000 balance is due. Ask us for current timing.</li>
           </ol>
         </div>
       </div>
@@ -585,7 +599,7 @@ PAGES["adoption.html"] = (
       <div class="wrap split">
         <div>
           <h2>Join the waitlist</h2>
-          <p>Use the form, or call or text 604-928-5845. If the form cannot send, your email app will open with the message ready so the inquiry is not lost.</p>
+          <p>Use the form, or call or text 604-928-5845. If the form cannot send, email, call, or text buttons will appear so the inquiry is not lost.</p>
           <div class="contact-chip">
             <a class="btn btn-secondary" href="tel:+16049285845">Call</a>
             <a class="btn btn-sage" href="sms:+16049285845">Text</a>
@@ -698,10 +712,57 @@ PAGES["contact.html"] = (
     """,
 )
 
-PAGES["faq.html"] = (
-    "FAQ | BC Doodles Fur-Ever",
-    "Answers about visiting, the waitlist, breeds, and contact details for BC Doodles Fur-Ever in Langley, BC.",
-    """
+FAQ_ITEMS = [
+    (
+        "Do you have puppies available right now?",
+        "Please contact us or join the waitlist for current availability and upcoming go-home dates. This website does not list unconfirmed puppies.",
+    ),
+    (
+        "How much is a puppy?",
+        "Our puppies are $2,500 CAD. A $500 deposit holds your place, and the remaining $2,000 is due at pickup. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy.",
+    ),
+    (
+        "What breeds do you raise?",
+        "We raise Cavapoos and Bernedoodles, and we are expanding into Dachshunds and Saint Berdoodles.",
+    ),
+    (
+        "When can we visit?",
+        "Puppy visits are welcome after two weeks. Contact us to arrange a time in Langley, BC.",
+    ),
+    (
+        "What comes with a puppy?",
+        "Published inclusions are a bag of food, first vaccination and vet record, a one-year health warranty, a shopping list, housetraining tips, a blanket with mama's scent, and lifetime support.",
+    ),
+    (
+        "How does the deposit work?",
+        "A $500 deposit reserves your spot on our waitlist. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy.",
+    ),
+    (
+        "Can you share health testing results?",
+        "Ask about parent dog health details and vet checks during your inquiry. We only share information we can confirm.",
+    ),
+    (
+        "Where are you located?",
+        "We are a family-run breeder in Langley, BC, serving the Fraser Valley and Lower Mainland. Visits are by appointment. We do not publish a street address.",
+    ),
+    (
+        "What is a guardian home?",
+        "A guardian home is a family that cares for one of our dogs in their own home while our program stays involved. Local families can inquire for current details.",
+    ),
+]
+
+
+def faq_body():
+    items = []
+    for i, (question, answer) in enumerate(FAQ_ITEMS):
+        open_attr = " open" if i == 0 else ""
+        items.append(
+            f"        <details{open_attr}>\n"
+            f"          <summary>{question}</summary>\n"
+            f"          <p>{answer}</p>\n"
+            "        </details>"
+        )
+    return """
     <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">FAQ</p>
@@ -711,41 +772,39 @@ PAGES["faq.html"] = (
     </section>
     <section class="section faq">
       <div class="wrap">
-        <details open>
-          <summary>Do you have puppies available right now?</summary>
-          <p>Please contact us or join the waitlist for current availability, pricing, and upcoming go-home dates. This website does not list unconfirmed puppies.</p>
-        </details>
-        <details>
-          <summary>What breeds do you raise?</summary>
-          <p>We raise Cavapoos and Bernedoodles, and we are expanding into Dachshunds and Saint Berdoodles.</p>
-        </details>
-        <details>
-          <summary>When can we visit?</summary>
-          <p>Puppy visits are welcome after two weeks. Contact us to arrange a time in Langley, BC.</p>
-        </details>
-        <details>
-          <summary>What comes with a puppy?</summary>
-          <p>Published inclusions are a bag of food, first vaccination and vet record, a one-year health warranty, a shopping list, housetraining tips, a blanket with mama's scent, and lifetime support.</p>
-        </details>
-        <details>
-          <summary>How does the deposit work?</summary>
-          <p>A deposit reserves your spot on our waitlist. Ask us for current deposit terms, including any refund or transfer details.</p>
-        </details>
-        <details>
-          <summary>Can you share health testing results?</summary>
-          <p>Ask about parent dog health details and vet checks during your inquiry. We only share information we can confirm.</p>
-        </details>
-        <details>
-          <summary>Where are you located?</summary>
-          <p>We are a family-run breeder in Langley, BC, serving the Fraser Valley and Lower Mainland. Visits are by appointment. We do not publish a street address.</p>
-        </details>
-        <details>
-          <summary>What is a guardian home?</summary>
-          <p>A guardian home is a family that cares for one of our dogs in their own home while our program stays involved. Local families can inquire for current details.</p>
-        </details>
+""" + "\n".join(items) + """
       </div>
     </section>
-    """,
+    """
+
+
+# FAQPage structured data built from the same items as the visible page,
+# so the schema always matches what visitors read.
+FAQ_SCHEMA = (
+    '  <script type="application/ld+json">\n  '
+    + json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": question,
+                    "acceptedAnswer": {"@type": "Answer", "text": answer},
+                }
+                for question, answer in FAQ_ITEMS
+            ],
+        },
+        indent=2,
+    ).replace("\n", "\n  ")
+    + "\n  </script>"
+)
+
+PAGES["faq.html"] = (
+    "FAQ | BC Doodles Fur-Ever",
+    "Answers about visiting, the waitlist, breeds, and contact details for BC Doodles Fur-Ever in Langley, BC.",
+    faq_body(),
+    FAQ_SCHEMA,
 )
 
 PAGES["privacy.html"] = (
@@ -764,7 +823,7 @@ PAGES["privacy.html"] = (
         <h2>Who we are</h2>
         <p>BC Doodles Fur-Ever is a family-run breeder in Langley, BC, operated by Kevin and Krista Kelly. Contact: {PHONE} or {EMAIL}.</p>
         <h2>What we collect</h2>
-        <p>If you use the inquiry form, we receive the name, email, phone, city, preferred breed, timeline, and notes you choose to send. If you call, text, or email us, we receive the contact details and message you provide.</p>
+        <p>If you use the inquiry form, we receive the name, email, phone, preferred contact method, city, preferred breed, timeline, and notes you choose to send. If you call, text, or email us, we receive the contact details and message you provide.</p>
         <h2>How we use it</h2>
         <p>We use inquiry details to reply about puppies, visits, the waitlist, or the guardian home program. We do not sell this information.</p>
         <h2>Form delivery</h2>
@@ -825,7 +884,7 @@ PAGES["404.html"] = (
 def write_sitemap():
     urls = [name for name in PAGES if name != "404.html"]
     items = "\n".join(
-        f"  <url><loc>{name if name != 'index.html' else ''}</loc></url>" for name in urls
+        f"  <url><loc>{SITE if name == 'index.html' else SITE + name}</loc></url>" for name in urls
     )
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

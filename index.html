@@ -101,7 +101,7 @@
       <div class="wrap">
         <div class="notice">
           <strong>Current and upcoming litters</strong>
-          Contact us or join the waitlist for current availability, pricing, and upcoming go-home dates. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy.
+          Contact us or join the waitlist for current availability and upcoming go-home dates. Puppies are $2,500 CAD, with a $500 deposit to hold your place and the $2,000 balance due at pickup. Deposits are refundable or transferable to a future litter with good reason, and are fully refunded if BC Doodles Fur-Ever cannot supply a puppy.
         </div>
       </div>
     </section>
@@ -141,13 +141,13 @@
         </div>
         <div class="grid-2">
           <article class="card">
-            <img src="images/puppy-cream.jpg" alt="Cream and white puppy sleeping on a textured blanket" width="1400" height="933">
+            <img loading="lazy" decoding="async" src="images/puppy-cream.jpg" alt="Cream and white puppy sleeping on a textured blanket" width="1400" height="933">
             <h3>Cavapoos</h3>
             <p>Cavapoos are a Cavalier King Charles Spaniel and Poodle mix. Families often ask about size, coat, and temperament. We are happy to talk through what to expect.</p>
             <p><a href="cavapoos.html">Read about our Cavapoos</a></p>
           </article>
           <article class="card">
-            <img src="images/litter-curled.jpg" alt="Black, white, and tan puppy curled up on a white blanket" width="1200" height="799">
+            <img loading="lazy" decoding="async" src="images/litter-curled.jpg" alt="Black, white, and tan puppy curled up on a white blanket" width="1200" height="799">
             <h3>Bernedoodles</h3>
             <p>Bernedoodles are a Bernese Mountain Dog and Poodle mix. Coats and adult size can vary. Ask us about the parents and the current plan for upcoming litters.</p>
             <p><a href="bernedoodles.html">Read about our Bernedoodles</a></p>
@@ -209,6 +209,15 @@
             <input id="home-form-phone" name="phone" type="tel" autocomplete="tel">
           </div>
           <div class="field">
+            <label for="home-form-preferred-contact">Preferred contact</label>
+            <select id="home-form-preferred-contact" name="preferred_contact">
+              <option value="">No preference</option>
+              <option>Text</option>
+              <option>Email</option>
+              <option>Phone call</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="home-form-type">Inquiry type</label>
             <select id="home-form-type" name="inquiry_type">
               <option selected>Puppy waitlist</option>
@@ -240,7 +249,8 @@
             <textarea id="home-form-notes" name="notes" placeholder="Tell us about your family, home, and any questions."></textarea>
           </div>
           <button class="btn btn-primary" type="submit">Send inquiry</button>
-          <p class="form-help">If the form cannot send, we will open your email app with the message ready. You can also call or text 604-928-5845.</p>
+          <p class="form-help">Krista reads every inquiry and replies by email, text, or phone. If the form cannot send, email, call, and text buttons will appear below with your details still filled in. You can also call or text 604-928-5845.</p>
+          <p class="form-help">Your details are sent to Krista by email through FormSubmit, a form delivery service. We use them only to reply about puppies, visits, the waitlist, or guardian homes, and we do not sell them. See our <a href="privacy.html">privacy policy</a>.</p>
           <p class="form-status" role="status" aria-live="polite"></p>
           <div class="form-fallback contact-chip" hidden>
             <a class="btn btn-secondary" data-mailto href="mailto:krista0509@hotmail.com">Email this inquiry</a>
@@ -284,7 +294,7 @@
       </div>
     </div>
     <div class="wrap copyright">
-      <p>© 2026 BC Doodles Fur-Ever. Family-raised puppies in Langley, BC.</p>
+      <p>© <span data-year>2026</span> BC Doodles Fur-Ever. Family-raised puppies in Langley, BC.</p>
     </div>
   </footer>
   <div class="mobile-cta" aria-label="Quick contact">

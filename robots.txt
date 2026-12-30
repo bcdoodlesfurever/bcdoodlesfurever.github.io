@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /bc-doodles-kennel-tracker/
 
 Sitemap: https://bcdoodlesfurever.github.io/sitemap.xml
